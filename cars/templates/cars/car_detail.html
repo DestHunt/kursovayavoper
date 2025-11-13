@@ -1,0 +1,200 @@
+{% extends 'cars/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="car-detail">
+    <div class="car-header">
+        <h1>{{ car.model.brand.name }} {{ car.model.name }} ({{ car.year }})</h1>
+        <p class="price">{{ car.price|floatformat:0 }} ₽</p>
+    </div>
+
+    <div class="car-content">
+        <div class="car-image">
+            {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.model.name }}">
+            {% else %}
+                <img src="{% static 'cars/default_car.jpg' %}" alt="Фото отсутствует">
+            {% endif %}
+        </div>
+
+        <div class="car-info">
+            <h3>Характеристики</h3>
+            <table class="car-specs">
+                <tr><th>Марка:</th><td>{{ car.model.brand.name }}</td></tr>
+                <tr><th>Модель:</th><td>{{ car.model.name }}</td></tr>
+                <tr><th>Год выпуска:</th><td>{{ car.year }}</td></tr>
+                <tr><th>Кузов:</th><td>{{ car.body_type }}</td></tr>
+                <tr><th>Тип двигателя:</th><td>{{ car.engine_type }}</td></tr>
+                <tr><th>Мощность двигателя:</th><td>{{ car.engine_power }} л.с.</td></tr>
+                <tr><th>Коробка передач:</th><td>{{ car.gearbox }}</td></tr>
+                <tr><th>Привод:</th><td>{{ car.drive }}</td></tr>
+                <tr><th>Разгон 0–100 км/ч:</th><td>{{ car.acceleration }} сек</td></tr>
+                <tr><th>Расход топлива:</th><td>{{ car.fuel_consumption }} л/100 км</td></tr>
+                {% if car.mileage %}
+                    <tr><th>Пробег:</th><td>{{ car.mileage }} км</td></tr>
+                {% endif %}
+                {% if car.color %}
+                    <tr><th>Цвет:</th><td>{{ car.color }}</td></tr>
+                {% endif %}
+            </table>
+
+            {% if car.description %}
+                <h3>Описание</h3>
+                <p class="description">{{ car.description }}</p>
+            {% endif %}
+
+            <div class="buttons">
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'add_to_favorites' car.id %}">
+                        {% csrf_token %}
+                        <button class="btn favorite" type="submit">
+                            {% if is_fav %}
+                                ★ Убрать из избранного
+                            {% else %}
+                                ★ Добавить в избранное
+                            {% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn light">Войти, чтобы добавить в избранное</a>
+                {% endif %}
+                <a href="{% url 'car_list' %}" class="btn accent">← Назад к каталогу</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* === Контейнер страницы === */
+.car-detail {
+    max-width: 1000px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(62, 39, 35, 0.15);
+    border-top: 5px solid #3e2723;
+}
+
+/* === Заголовок === */
+.car-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+.car-header h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #3e2723;
+    letter-spacing: 0.5px;
+}
+.car-header .price {
+    font-size: 1.6rem;
+    color: #c62828;
+    font-weight: bold;
+}
+
+/* === Основная часть === */
+.car-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+/* === Фото === */
+.car-image img {
+    width: 100%;
+    max-width: 450px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #f1e0d6;
+}
+
+/* === Инфо === */
+.car-info {
+    flex: 1;
+    min-width: 280px;
+}
+.car-info h3 {
+    color: #3e2723;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #f1e0d6;
+    display: inline-block;
+    padding-bottom: 4px;
+}
+
+/* === Таблица характеристик === */
+.car-specs {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+.car-specs th {
+    text-align: left;
+    width: 160px;
+    color: #5a4a43;
+    padding: 6px 0;
+    font-weight: 600;
+}
+.car-specs td {
+    padding: 6px 0;
+    color: #2e2e2e;
+}
+
+/* === Описание === */
+.description {
+    margin-bottom: 20px;
+    line-height: 1.6;
+    color: #3c2f2b;
+}
+
+/* === Кнопки === */
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* — Акцентная кнопка — */
+.btn.accent {
+    background: #3e2723;
+    color: #fff;
+}
+.btn.accent:hover {
+    background: #c62828;
+    transform: translateY(-2px);
+}
+
+/* — Кнопка избранного — */
+.btn.favorite {
+    background: #fdf6f0;
+    color: #3e2723;
+    border: 1px solid #c9b3a9;
+}
+.btn.favorite:hover {
+    background: #f1e0d6;
+    transform: translateY(-2px);
+}
+
+/* — Светлая кнопка (для неавторизованных) — */
+.btn.light {
+    background: #ede0d4;
+    color: #3e2723;
+}
+.btn.light:hover {
+    background: #e0cfc1;
+    transform: translateY(-2px);
+}
+</style>
+
+{% endblock %}
+
+<link rel="stylesheet" href="{% static 'cars/styles.css' %}">

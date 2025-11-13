@@ -1,0 +1,242 @@
+{% extends 'cars/base.html' %}
+{% load static %}
+{% block content %}
+
+<h1 class="page-title">Каталог автомобилей</h1>
+
+<div class="filters">
+  <form method="get" action=".">
+      <input type="text" name="q" placeholder="Поиск по модели или марке..." value="{{ request.GET.q }}">
+
+      <select name="brand" id="brand-select" onchange="this.form.submit()">
+          <option value="">Все марки</option>
+          {% for b in brands %}
+              <option value="{{ b }}" {% if request.GET.brand == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+      </select>
+
+      <select name="model" id="model-select">
+          <option value="">Все модели</option>
+          {% for m in models %}
+              <option value="{{ m }}" {% if request.GET.model == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+      </select>
+
+      <input type="number" name="year_min" placeholder="Год от" value="{{ request.GET.year_min }}">
+      <input type="number" name="year_max" placeholder="Год до" value="{{ request.GET.year_max }}">
+
+      <select name="engine_type">
+          <option value="">Все двигатели</option>
+          <option {% if request.GET.engine_type == 'Бензин' %}selected{% endif %}>Бензин</option>
+          <option {% if request.GET.engine_type == 'Дизель' %}selected{% endif %}>Дизель</option>
+          <option {% if request.GET.engine_type == 'Гибрид' %}selected{% endif %}>Гибрид</option>
+          <option {% if request.GET.engine_type == 'Электро' %}selected{% endif %}>Электро</option>
+      </select>
+
+      <select name="gearbox">
+          <option value="">Все трансмиссии</option>
+          <option {% if request.GET.gearbox == 'Автомат' %}selected{% endif %}>Автомат</option>
+          <option {% if request.GET.gearbox == 'Механика' %}selected{% endif %}>Механика</option>
+          <option {% if request.GET.gearbox == 'Вариатор' %}selected{% endif %}>Вариатор</option>
+      </select>
+
+      <select name="drive">
+          <option value="">Все приводы</option>
+          <option {% if request.GET.drive == 'Передний' %}selected{% endif %}>Передний</option>
+          <option {% if request.GET.drive == 'Задний' %}selected{% endif %}>Задний</option>
+          <option {% if request.GET.drive == 'Полный' %}selected{% endif %}>Полный</option>
+      </select>
+
+      <input type="number" step="10000" name="price_min" placeholder="Цена от" value="{{ request.GET.price_min }}">
+      <input type="number" step="10000" name="price_max" placeholder="Цена до" value="{{ request.GET.price_max }}">
+
+      <button type="submit" class="btn accent">Применить</button>
+  </form>
+</div>
+
+<form id="compare-form" method="get" action="{% url 'compare' %}">
+    <input type="hidden" name="ids" id="compare-ids">
+</form>
+
+<div class="car-grid">
+    {% for car in cars %}
+    <div class="car-card">
+        {% if car.image %}
+            <img src="{{ car.image.url }}" alt="{{ car.model.name }}">
+        {% else %}
+            <img src="{% static 'cars/default_car.jpg' %}" alt="Нет фото">
+        {% endif %}
+
+        <div class="info-block">
+            <h3>{{ car.model.brand.name }} {{ car.model.name }}</h3>
+            <p class="price">{{ car.price|floatformat:0 }} ₽</p>
+            <p class="details">{{ car.year }} • {{ car.engine_type }} • {{ car.gearbox }}</p>
+        </div>
+
+        <div class="card-actions">
+            <a href="{% url 'car_detail' car.id %}" class="btn accent">Подробнее</a>
+            <label class="compare-label">
+                <input type="checkbox" class="compare-checkbox" value="{{ car.id }}">
+                Сравнить
+            </label>
+        </div>
+    </div>
+    {% empty %}
+    <p>Нет автомобилей по заданным параметрам.</p>
+    {% endfor %}
+</div>
+
+<div style="text-align:center; margin:20px 0;">
+    <button id="compare-btn" class="btn accent" onclick="submitCompare()">Сравнить выбранные</button>
+</div>
+
+<script>
+const maxCompare = 4;
+const checkboxes = document.querySelectorAll('.compare-checkbox');
+
+function updateCheckboxes() {
+    const checked = Array.from(document.querySelectorAll('.compare-checkbox:checked'));
+    checkboxes.forEach(cb => cb.disabled = checked.length >= maxCompare && !cb.checked);
+}
+
+document.addEventListener('change', (e) => {
+    if (e.target.classList.contains('compare-checkbox')) updateCheckboxes();
+});
+
+function submitCompare() {
+    const selected = Array.from(document.querySelectorAll('.compare-checkbox:checked')).map(cb => cb.value);
+    if (selected.length < 2) {
+        alert('Выберите минимум 2 автомобиля для сравнения.');
+        return;
+    }
+    const form = document.getElementById('compare-form');
+    form.innerHTML = '';
+    selected.forEach(id => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ids';
+        input.value = id;
+        form.appendChild(input);
+    });
+    form.submit();
+}
+</script>
+
+<style>
+body {
+    background-color: #f3f3f3;
+    color: #222;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Заголовок */
+.page-title {
+    text-align: center;
+    margin: 40px 0 30px;
+    font-size: 2rem;
+    color: #111;
+}
+
+/* Панель фильтров */
+.filters {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    padding: 20px;
+    margin-bottom: 30px;
+}
+.filters form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+.filters input,
+.filters select {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+.filters input:focus,
+.filters select:focus {
+    border-color: #d32f2f;
+    outline: none;
+}
+
+/* Сетка карточек */
+.car-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+.car-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.car-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+.car-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+.info-block {
+    padding: 14px 16px;
+}
+.info-block h3 {
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+    color: #111;
+}
+.price {
+    color: #d32f2f;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+.details {
+    color: #555;
+    font-size: 0.9rem;
+}
+
+/* Кнопки */
+.btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn.accent {
+    background: #d32f2f;
+    color: #fff;
+}
+.btn.accent:hover {
+    background: #b71c1c;
+}
+.card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px 16px;
+}
+.compare-label {
+    font-size: 0.9rem;
+    color: #333;
+}
+</style>
+
+{% endblock %}
+
+<link rel="stylesheet" href="{% static 'cars/styles.css' %}">

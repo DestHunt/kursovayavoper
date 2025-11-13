@@ -1,0 +1,150 @@
+{% extends 'cars/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1>Админ-панель</h1>
+    <a href="/admin/cars/car/add/" class="btn add-btn">+ Добавить автомобиль</a>
+
+    <div class="car-list">
+        {% for car in cars %}
+        <div class="car-card">
+            <img src="{{ car.image.url }}" alt="{{ car.model.name }}">
+            <div class="car-info">
+                <h3>{{ car.model.brand.name }} {{ car.model.name }}</h3>
+                <p>Год: {{ car.year }}</p>
+                <p>Цена: {{ car.price }} ₽</p>
+                <div class="actions">
+                    <a href="/admin/cars/car/{{ car.id }}/change/" class="btn edit-btn">Редактировать</a>
+                    <a href="/admin/cars/car/{{ car.id }}/delete/" class="btn delete-btn">Удалить</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+body {
+    background: #fdf6f0;
+    color: #2e2e2e;
+    font-family: 'Inter', sans-serif;
+}
+
+/* === Контейнер === */
+.dashboard-container {
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(62, 39, 35, 0.1);
+}
+
+/* === Заголовок === */
+h1 {
+    text-align: center;
+    color: #3e2723;
+    margin-bottom: 25px;
+    font-size: 2rem;
+    letter-spacing: 0.5px;
+}
+
+/* === Кнопка "Добавить" === */
+.add-btn {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 35px;
+    background: #c62828;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.3s ease;
+    box-shadow: 0 3px 10px rgba(198, 40, 40, 0.2);
+}
+.add-btn:hover {
+    background: #a81f1f;
+}
+
+/* === Сетка карточек === */
+.car-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+/* === Карточка автомобиля === */
+.car-card {
+    background: #fffaf6;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border: 1px solid rgba(62, 39, 35, 0.05);
+}
+.car-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(62, 39, 35, 0.15);
+}
+
+/* === Фото === */
+.car-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+}
+
+/* === Текст === */
+.car-info {
+    padding: 14px 16px;
+}
+.car-info h3 {
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+    color: #3e2723;
+}
+.car-info p {
+    margin: 4px 0;
+    color: #2e2e2e;
+}
+
+/* === Кнопки действий === */
+.actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+/* === Общий стиль кнопок === */
+.btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.25s ease;
+}
+
+/* === Редактировать === */
+.edit-btn {
+    background: #3e2723;
+    color: #fff;
+}
+.edit-btn:hover {
+    background: #5d4037;
+}
+
+/* === Удалить === */
+.delete-btn {
+    background: #c62828;
+    color: #fff;
+}
+.delete-btn:hover {
+    background: #a81f1f;
+}
+</style>
+{% endblock %}
+
+<link rel="stylesheet" href="{% static 'cars/styles.css' %}">

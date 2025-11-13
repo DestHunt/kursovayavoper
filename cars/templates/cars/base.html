@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Автосправочник</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'cars/styles.css' %}">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        body {
+            background-color: #f3f3f3;
+            color: #222;
+        }
+
+        /* --- Основной контейнер формы (для login / signup) --- */
+        .form-container {
+            max-width:420px;
+            margin:60px auto;
+            padding:25px 35px;
+            background:#fff;
+            border-radius:12px;
+            box-shadow:0 6px 20px rgba(0,0,0,0.06);
+            text-align:center;
+        }
+
+        .form-container h2 {
+            text-align:center;
+            margin-bottom:18px;
+            color:#111;
+        }
+
+        /* --- Ровное выравнивание полей и кнопок --- */
+        .form-container form p {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .form-container form label {
+            width: 100%;
+            text-align: left;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #222;
+        }
+
+        .form-container form input {
+            width: 100%;
+            max-width: 260px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #bbb;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #fff;
+            color: #222;
+        }
+
+        .form-container form input:focus {
+            border-color: #d32f2f;
+            box-shadow: 0 0 5px rgba(211,47,47,0.3);
+        }
+
+        /* --- Кнопка --- */
+        .btn {
+            display:inline-block;
+            padding:12px;
+            border-radius:8px;
+            border:none;
+            cursor:pointer;
+            font-weight:600;
+        }
+
+        .btn.accent {
+            background:#d32f2f;
+            color:#fff;
+            width:100%;
+            max-width:260px;
+            margin-top:10px;
+            transition: background 0.3s ease;
+        }
+
+        .btn.accent:hover {
+            background:#b71c1c;
+        }
+
+        /* --- Ссылка под формой --- */
+        .auth-link {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .auth-link a {
+            color: #d32f2f;
+            text-decoration: none;
+        }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+            color: #b71c1c;
+        }
+
+        /* --- Шапка и футер --- */
+        .main-header {
+            background-color: #111;
+            color: #f3f3f3;
+            padding: 15px 0;
+        }
+
+        .main-header a {
+            color: #f3f3f3;
+            text-decoration: none;
+        }
+
+        .main-header a:hover {
+            color: #d32f2f;
+        }
+
+        .search-bar input {
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            padding: 6px 10px;
+            color: #222;
+        }
+
+        .search-bar button {
+            background-color: #d32f2f;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-bar button:hover {
+            background-color: #b71c1c;
+        }
+
+        .main-footer {
+            background-color: #111;
+            color: #f3f3f3;
+            text-align: center;
+            padding: 15px 0;
+        }
+
+        .main-footer a {
+            color: #d32f2f;
+            text-decoration: none;
+        }
+
+        .main-footer a:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+<header class="main-header">
+    <div class="header-inner">
+        <div class="logo"><a href="{% url 'car_list' %}">Автосправочник</a></div>
+
+        <form class="search-bar" method="get" action="{% url 'car_list' %}">
+            <input type="text" name="q" placeholder="Поиск по модели..." value="{{ request.GET.q }}">
+            <button type="submit">Поиск</button>
+        </form>
+
+        <nav>
+            {% if user.is_authenticated %}
+                <a href="{% url 'favorites_list' %}">Избранное</a>
+                {% if user.is_staff %}
+                    <a href="/admin/" class="admin-btn">Панель администратора</a>
+                {% endif %}
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}<button type="submit" class="logout-btn">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a>
+                <a href="{% url 'signup' %}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="main-content">
+    <div class="content-wrapper">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer class="main-footer">
+    <p>© {{ now|date:"Y" }} Автосправочник — проект для курсовой работы.</p>
+</footer>
+</body>
+</html>
+
+<link rel="stylesheet" href="{% static 'cars/styles.css' %}">

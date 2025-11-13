@@ -1,0 +1,25 @@
+{% extends 'cars/base.html' %}
+{% load static %}
+{% block content %}
+<h2>Избранные автомобили</h2>
+
+<div class="car-grid">
+    {% for car in favorites %}
+        <div class="car-card">
+            {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.model.name }}">
+            {% else %}
+                <img src="{% static 'cars/default_car.jpg' %}" alt="Нет фото">
+            {% endif %}
+            <h3>{{ car.model.brand.name }} {{ car.model.name }}</h3>
+            <p>{{ car.price|floatformat:0 }} ₽</p>
+            <a href="{% url 'car_detail' car.id %}" class="btn accent">Подробнее</a>
+            <a href="{% url 'remove_from_favorites' car.id %}" class="btn">Убрать</a>
+        </div>
+    {% empty %}
+        <p>У вас пока нет избранных автомобилей.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+<link rel="stylesheet" href="{% static 'cars/styles.css' %}">

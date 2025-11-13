@@ -1,0 +1,90 @@
+{% extends 'cars/base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <h2>Регистрация</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-fields">
+            {{ form.as_p }}
+        </div>
+        <div class="button-wrapper">
+            <button type="submit" class="btn accent">Зарегистрироваться</button>
+        </div>
+    </form>
+    <p class="auth-link">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+</div>
+
+<style>
+.auth-container {
+    background: #fff;
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    text-align: center;
+}
+.auth-container h2 {
+    color: #1a3a6d;
+    margin-bottom: 20px;
+}
+.form-fields p {
+    text-align: left;
+    margin-bottom: 15px;
+}
+label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+}
+input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+}
+input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 4px rgba(0,123,255,0.3);
+    outline: none;
+}
+.button-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+.btn.accent {
+    background: #1a3a6d;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+    transition: 0.3s;
+    cursor: pointer;
+    width: 100%;
+    max-width: 250px;
+}
+.btn.accent:hover {
+    background: #0f274d;
+}
+.auth-link {
+    margin-top: 15px;
+    font-size: 14px;
+}
+.auth-link a {
+    color: #007bff;
+    text-decoration: none;
+}
+.auth-link a:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %}
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'cars/styles.css' %}">
